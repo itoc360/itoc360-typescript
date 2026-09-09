@@ -28,7 +28,6 @@ jobs:
         with:
           node-version: lts/*
           cache: npm
-          registry-url: https://registry.npmjs.org
 
       - run: npm ci
 
@@ -36,13 +35,9 @@ jobs:
         run: npm run verify
 
       - name: Publish to npm
-        # `provenance` and `access` come from publishConfig in package.json.
+        # No token anywhere: npm is registered as a Trusted Publisher for this
+        # repository, workflow and environment, so it authenticates with the
+        # OIDC token minted by the id-token permission above.
         #
-        # NPM_TOKEN is a granular access token scoped to the @itoc360 scope,
-        # needed for the first publish because npm can only register a Trusted
-        # Publisher on a package that already exists. Once @itoc360/sdk is
-        # published, configure Trusted Publishing in the package settings and
-        # delete this secret — the OIDC token above then covers auth too.
+        # `provenance` and `access` come from publishConfig in package.json.
         run: npm publish
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
