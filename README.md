@@ -19,7 +19,7 @@ and edge runtimes alike.
 npm install @itoc360/sdk
 ```
 
-Requires Node 18 or later, or any runtime with a global `fetch`.
+Requires Node 20 or later, or any runtime with a global `fetch`.
 
 ## Quick start
 

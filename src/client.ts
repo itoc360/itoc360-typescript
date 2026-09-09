@@ -216,7 +216,7 @@ export class ITOC360 {
     const impl = options.fetch ?? globalFetch;
     if (impl === undefined) {
       throw new TransportError(
-        "no fetch implementation available: use Node 18 or later, or pass one " +
+        "no fetch implementation available: use Node 20 or later, or pass one " +
           "as the fetch option",
       );
     }
