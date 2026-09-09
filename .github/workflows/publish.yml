@@ -1,0 +1,48 @@
+name: Publish
+
+# Publishing runs when a GitHub release is published, so the tag and the
+# release notes are in place before anything reaches npm.
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: npm
+
+    permissions:
+      # Required to mint the OIDC token npm uses to attach a provenance
+      # statement, which lets anyone verify the package was built by this
+      # workflow from this commit. Provenance requires a public repository.
+      id-token: write
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: lts/*
+          cache: npm
+          registry-url: https://registry.npmjs.org
+
+      - run: npm ci
+
+      - name: Verify
+        run: npm run verify
+
+      - name: Publish to npm
+        # `provenance` and `access` come from publishConfig in package.json.
+        #
+        # NPM_TOKEN is a granular access token scoped to the @itoc360 scope,
+        # needed for the first publish because npm can only register a Trusted
+        # Publisher on a package that already exists. Once @itoc360/sdk is
+        # published, configure Trusted Publishing in the package settings and
+        # delete this secret — the OIDC token above then covers auth too.
+        run: npm publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
